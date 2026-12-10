@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISO 20121 數位治理藍圖</title>
+<meta name="claude:search" content="一頁式網站提案，說明活動永續管理系統的介面優化與技術需求盤點。頁面依角色排出開發順序：第一線、內稽、主管與永續部，並有單一系統的技術架構流程圖、AI Agent 清單、技術需求表與提案交付內容。外觀像機構簡報，白底深藍綠色。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 機構提案，冷靜、肯定，交給永續部決定是否執行
+   IDEA: 央行簡報式提案書，結論先行，一張圖說一件事
+   PICTURE: 首屏是依角色排序的四段開發階梯，第一線在最前
+   COLOUR and TYPE: 白底、墨色、深藍綠為自動化；琥珀為 AI Agent；Noto Serif TC 標題＋Noto Sans TC 內文
+   LAYOUT: 標題橫跨，下方階梯；之後每段一個圖或表 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8ecea);--soft:light-dark(#4d5856,#a9b5b2);--rule:light-dark(#d9dfdd,#2a3638);--teal:light-dark(#0b5d63,#5cc4c9);--tealbg:light-dark(#e6f1f1,#12302f);--amber:light-dark(#9a4a06,#f2a65a);--amberbg:light-dark(#fdf1e3,#3a2712);--card:light-dark(#f6f8f7,#141e20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'Noto Sans TC',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Noto Serif TC',serif;line-height:1.2;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.2vw,36px)}h3{font-size:18px;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--soft);max-width:70ch;margin:10px 0 0}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+nav.top{background:var(--bg);border-bottom:1px solid var(--rule)}
+nav.top .wrap{display:flex;gap:6px;padding:10px max(5vw,16px);flex-wrap:nowrap}
+nav.top a{color:var(--ink);text-decoration:none;font-size:14px;padding:10px 12px;border-radius:8px;white-space:nowrap}
+nav.top a:hover,nav.top a:focus-visible{background:var(--tealbg);outline:none}
+@media(min-width:900px){nav.top{position:sticky;top:0;z-index:5}}
+</style>
+<nav class="top" aria-label="章節"><div class="wrap scroll">
+<a href="index.html" style="font-weight:700;color:var(--teal)">← 介面原型</a><a href="#order">開發順序</a><a href="#small">ISO 小事盤點</a><a href="#arch">技術架構</a><a href="#agents">AI Agent</a><a href="#reqs">技術需求盤點</a><a href="#ui">介面</a><a href="#deliver">提案交付</a>
+</div></nav>
+
+<style>
+.hero h1{font-size:clamp(32px,4.4vw,52px);line-height:1.08;max-width:22ch}
+.kicker{color:var(--teal);font-weight:700;font-size:14px;margin:0 0 12px}
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end;margin-top:32px}
+.st{border-radius:12px 12px 0 0;padding:18px;color:#fff;display:flex;flex-direction:column;gap:6px}
+.st .n{font-size:13px;opacity:.85}.st h3{font-family:'Noto Serif TC',serif;font-size:22px}.st p{margin:0;font-size:14px;opacity:.92}
+.st ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.s1{background:#0b5d63;min-height:340px}.s2{background:#2f7f86;min-height:290px}.s3{background:#5b6f71;min-height:240px}.s4{background:#9a4a06;min-height:200px}
+.base{border-top:3px solid var(--ink);padding-top:10px;font-size:14px;color:var(--soft)}
+@media(max-width:860px){.stairs{grid-template-columns:repeat(2,minmax(0,1fr))}.st{min-height:0!important;border-radius:12px}}
+@media(max-width:520px){.stairs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band" id="order"><div class="wrap hero">
+<p class="kicker">友種 ISO 20121 ・ 介面優化與技術需求盤點提案（2026/12）</p>
+<h1>一個系統，從活動第一線開始分波開放</h1>
+<p class="lead">今年交付的是提案：各角色的優化介面、整體技術架構與技術需求盤點。是否執行、何時執行由永續部決定。若採用，開發依「最常碰 ISO 的人先受惠」排序：第一線、內稽、主管與永續部，最後是 Legacy。</p>
+<div class="stairs" id="stairs"></div>
+<p class="base">地基在第一波一次建好：登入與權限、單一資料庫、檔案歸檔、部署與測試流程。之後每一波只是打開新的畫面，不再搬資料或換架構。</p>
+</div></header>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.chip{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:500}
+.no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:6px;margin:2px 4px 2px 0;white-space:nowrap}
+.t-auto{background:var(--tealbg);color:var(--teal)}.t-ai{background:var(--amberbg);color:var(--amber)}.t-agree{border:1px solid var(--teal);color:var(--teal)}.t-w{border:1px solid var(--rule)}
+</style>
+<section class="band" id="small" style="background:var(--card)"><div class="wrap">
+<h2>ISO 小事盤點：16 件事，依角色分四波</h2>
+<p class="lead">主管會議與內稽小組提出的五件事（知識庫、內稽懶人包、供應商評估準則、介面優化、時程取捨與溝通成本）都在表中，標為「會議共識」。每件事都對得到程序書，並標出是由自動化還是 AI Agent 處理。</p>
+<div class="chips" role="group" aria-label="依波次篩選" id="waveChips"></div>
+<div class="scroll"><table class="stack" id="smallTable">
+<thead><tr><th>#</th><th>小事</th><th>現在的痛點</th><th>改成</th><th>依據</th><th>方式</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<style>
+.arch{margin:24px 0 0}.arch .scroll{border:1px solid var(--rule);border-radius:12px;padding:12px;background:var(--bg)}
+.arch svg{display:block;width:100%;min-width:920px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:14px;color:var(--soft)}
+.legend span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px;border:2px solid currentColor}
+.l-auto{color:var(--teal)}.l-ai{color:var(--amber)}.l-hu{color:var(--ink)}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.why div{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:16px;font-size:15px}
+@media(max-width:760px){.why{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="arch"><div class="wrap">
+<h2>技術架構：一個介面、一個後端、一份資料</h2>
+<p class="lead">不把功能散在表單、試算表和腳本上。Google Workspace 只負責兩件事：公司帳號登入，以及把佐證檔案存在共用雲端硬碟。同仁的細流照舊用 Docs／Sheets 寫，系統透過 API 讀取。</p>
+<figure class="arch" style="margin-inline:0">
+<div class="scroll">
+<svg viewBox="0 0 1100 620" role="img" aria-label="四種使用者透過同一個網頁系統操作，後端的自動化與 AI Agent 讀寫單一資料庫，AI 草稿經人確認後才生效；程式與 Skill 經測試與永續部核准才部署" font-size="12.5" fill="currentColor">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--amber)"/></marker></defs>
+<g id="archG"></g>
+</svg>
+</div>
+<div class="legend"><span class="l-auto">自動化（排程與事件觸發）</span><span class="l-ai">AI Agent（只產草稿，附依據）</span><span class="l-hu">人確認（程序書指定的權責）</span></div>
+</figure>
+<div class="why">
+<div><b>好管理</b><br>一個 repo、一套權限規則、一條部署流程。出問題只有一個地方要查。</div>
+<div><b>好交接</b><br>專案建在公司 GCP 組織下，系統說明與資料字典由 AI 隨程式自動更新，不依賴特定人。</div>
+<div><b>不重做</b><br>第一波就用正式資料庫，後面每一波只加畫面，不需要從試算表搬資料。</div>
+</div>
+</div></section>
+
+<style>.agent-name{font-weight:700;color:var(--amber)}</style>
+<section class="band" id="agents" style="background:var(--card)"><div class="wrap">
+<h2>6 個 ISO AI Agent，依服務對象排序</h2>
+<p class="lead">每個 Agent 都是照程序書寫成的 Skill，放在同一個 repo，程序書改版時一起改。Agent 只負責草擬與提醒，簽核仍由程序書指定的人。</p>
+<div class="scroll"><table class="stack" id="agentTable">
+<thead><tr><th>Agent</th><th>服務誰</th><th>什麼時候動</th><th>讀什麼</th><th>產出</th><th>誰確認</th><th>波次</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="reqs"><div class="wrap">
+<h2>技術需求盤點：14 項，多數在第一波就建好</h2>
+<p class="lead">這是「整體技術需求」的清單，可直接作為日後開發或外包的需求規格。</p>
+<div class="scroll"><table class="stack" id="reqTable">
+<thead><tr><th>類別</th><th>需求</th><th>依據或理由</th><th>何時需要</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<style>
+.screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:22px}
+.sc{border:1px solid var(--rule);border-radius:12px;padding:16px;background:var(--bg)}
+.sc .w{font-size:12px;color:var(--soft)}.sc h3{margin:4px 0 6px}.sc p{margin:0;font-size:15px;color:var(--soft)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--teal);color:#fff;text-decoration:none;font-weight:700}
+.btn.ghost{background:transparent;color:var(--teal);border:1px solid var(--teal)}
+</style>
+<section class="band" id="ui" style="background:var(--card)"><div class="wrap">
+<h2>介面：依角色開放，第一線先用</h2>
+<p class="lead">每一波只開必要的畫面；同一個系統依登入者角色顯示不同選單。</p>
+<div class="screens" id="screens"></div>
+<div class="links"><a class="btn" href="index.html">開啟介面原型</a></div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:22px}
+.box{border:1px solid var(--rule);border-radius:12px;padding:20px}
+.box ol,.box ul{margin:10px 0 0;padding-left:20px}.box li{margin:6px 0}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+footer{font-size:13px;color:var(--soft);margin-top:28px}
+</style>
+<section class="band" id="deliver"><div class="wrap">
+<h2>今年的提案交付，以及永續部若決定執行要確認的事</h2>
+<div class="two">
+<div class="box"><h3>提案交付（2026 年內）</h3><ol>
+<li>各角色的優化介面 prototype（可點、含示範資料）</li>
+<li>整體技術架構與 AI Agent 規劃（本頁）</li>
+<li>技術需求盤點 14 項（本頁）</li>
+<li>角色需求、資料結構與 Legacy 設計文件</li>
+<li>依角色的分波開發順序</li></ol></div>
+<div class="box"><h3>若決定執行，需要確認</h3><ul>
+<li><b>採用範圍</b>：先開第一波，或整套評估後再決定。</li>
+<li><b>公司 GCP 專案</b>：在公司組織下開專案，費用與帳單由誰負責。</li>
+<li><b>AI 使用規範</b>：哪些資料可以交給 AI（建議遮蔽個資後的活動資料）。</li>
+<li><b>SB8 變更管制</b>：導入新流程屬制度變更，需開立變更管制需求單，並同步修訂 SB4、SB5。</li>
+<li><b>成效量測</b>：以每場活動 ISO 作業分鐘數與各部門回饋為指標。</li></ul></div>
+</div>
+<footer>本頁為提案（2026/12/10）。各波工期為採用後的估計，矩陣、分工與條文對應待永續部與內稽小組確認；條文架構依 ISO 20121:2024。</footer>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const waves=[
+{w:1,cls:'s1',t:'第一線',who:'承辦人、工作人員',when:'採用後約 1–3 個月',items:['開案只出現需要的項目','時程提醒','細流照原格式、拆成我的任務','公務狀況一句話','知識庫問答']},
+{w:2,cls:'s2',t:'內稽',who:'內稽組與各部門組員',when:'約 4–5 個月',items:['內稽懶人包','稽核模式','缺失追蹤','法規季檢提醒']},
+{w:3,cls:'s3',t:'主管與永續部',who:'部門主管、永續部、行政部',when:'約 6–8 個月',items:['例外列表','供應商準則與預檢','全公司列表','外部白名單']},
+{w:4,cls:'s4',t:'Legacy',who:'所有人',when:'之後',items:['經驗記憶','歷史資料轉換']}
+];
+document.getElementById('stairs').innerHTML=waves.map(s=>`<article class="st ${s.cls}"><span class="n">第${['一','二','三','四'][s.w-1]}波・${esc(s.when)}</span><h3>${esc(s.t)}</h3><p>${esc(s.who)}</p><ul>${s.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></article>`).join('');
+
+const small=[
+{w:1,a:1,t:'開案依活動屬性出現項目',p:'8 人會議和 130 人典禮填同一套表',c:'回答 5–6 題是非題，只出現需要的項目',r:'SB9',m:['auto']},
+{w:1,a:1,t:'活動時程提醒',p:'行前要做的事靠人記，臨時溝通多',c:'D-7 投保、D-1 車籍等自動提醒到負責人',r:'SB9 6.3',m:['auto']},
+{w:1,a:1,t:'細流照原格式，自動拆成「我的任務」',p:'ISO 資訊要從細流再抄到表單；工作人員要自己找自己的段落',c:'AI 讀懂同仁原本的細流，標出 ISO 項目並拆給每個人',r:'SB9 6.3、SC9-04-002',m:['ai']},
+{w:1,a:0,t:'公務狀況一句話填報',p:'欄位多，小狀況常常沒填',c:'說一句話或拍照，AI 補齊欄位草稿',r:'SC7-04-001',m:['ai']},
+{w:1,a:1,t:'ISO 知識庫問答（現場可離線）',p:'應變做法、帶領原則散在各份公版副本',c:'單一知識庫，現場可查、可問答',r:'SC1-04-005、SC9-04-004',m:['ai']},
+{w:1,a:0,t:'行前訓練線上與測驗',p:'紀錄形式不一，新進人員測驗難追',c:'手機完成訓練與測驗，自動記錄',r:'SC9-04-003',m:['auto']},
+{w:1,a:0,t:'結案三勾驗收與佐證自動歸檔',p:'結案時回頭補佐證，驗收一年合併靠回想',c:'結案只剩確認清單；檔案依活動 ID 自動歸檔',r:'SB5 6.3(4)、SB4 6.8',m:['auto']},
+{w:2,a:1,t:'內稽懶人包',p:'內稽組員不確定該抽什麼、對哪一條',c:'一頁「條文 × 佐證 × 常見缺失」＋依風險抽查建議',r:'SB6、SC6-04-003',m:['ai']},
+{w:2,a:0,t:'稽核模式依條文調閱',p:'稽核時翻資料夾找佐證',c:'依 2024 版條文瀏覽與匯出',r:'SB6',m:['auto']},
+{w:2,a:0,t:'公務狀況與缺失單追蹤',p:'改善期限靠人追',c:'狀態看板與到期提醒',r:'SB7',m:['auto']},
+{w:2,a:0,t:'法規一覽表季檢提醒',p:'每季檢查日期要人記得',c:'到期提醒行政部與內稽組員',r:'SB3 6.3',m:['auto']},
+{w:3,a:1,t:'主管例外列表',p:'主管逐份打開確認風險管理表',c:'只列需要核准的項目，核准即留紀錄',r:'SB9 7.1',m:['auto']},
+{w:3,a:1,t:'供應商評估準則增加與預檢',p:'8 項條件只判合格與否，分不出法定與公司加碼',c:'法定層必備＋加碼層揭露；建檔時 AI 預檢',r:'SB5 6.2、SB3',m:['ai']},
+{w:3,a:0,t:'全公司列表與目標統計',p:'永續部為算數字而逐份核對',c:'跨部門篩選、達成率自動統計',r:'SB1 6.8',m:['auto']},
+{w:3,a:0,t:'外部白名單',p:'外部人員權限靠手動分享',c:'行政部開設，限範圍與到期日',r:'SB4 6.9',m:['auto']},
+{w:4,a:0,t:'Legacy 經驗記憶',p:'經驗留在個人身上，換人就重來',c:'結案經驗入庫，下次開案自動帶入',r:'ISO 20121:2024 legacy',m:['ai']}
+];
+const wn=['','第一波・第一線','第二波・內稽','第三波・主管與永續部','第四波・Legacy'];
+const tb=document.querySelector('#smallTable tbody');let wave=0;
+const renderSmall=()=>{tb.innerHTML=small.map((s,i)=>({...s,n:i+1})).filter(s=>!wave||s.w===wave).map(s=>`<tr><td><span class="no">${s.n}</span></td><td><b>${esc(s.t)}</b><br>${s.a?'<span class="tag t-agree">會議共識</span>':''}<span class="tag t-w">${wn[s.w]}</span></td><td>${esc(s.p)}</td><td>${esc(s.c)}</td><td>${esc(s.r)}</td><td>${s.m.map(m=>m==='ai'?'<span class="tag t-ai">AI Agent</span>':'<span class="tag t-auto">自動化</span>').join('')}</td></tr>`).join('')};
+const chips=document.getElementById('waveChips');
+const opts=[[0,'全部 16 件'],[1,'第一線'],[2,'內稽'],[3,'主管與永續部'],[4,'Legacy']];
+const renderChips=()=>{chips.innerHTML=opts.map(([v,l])=>`<button class="chip" type="button" data-w="${v}" aria-pressed="${v===wave}">${l}</button>`).join('')};
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wave=+b.dataset.w;renderChips();renderSmall()});
+renderChips();renderSmall();
+
+const T='var(--teal)',A='var(--amber)',I='currentColor';
+const box=(x,y,w,h,t,c,f,fs)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${f||'var(--bg)'}" stroke="${c||I}" stroke-width="${c&&c!==I?1.8:1.2}"/><text x="${x+w/2}" y="${y+h/2+4.5}" text-anchor="middle" font-size="${fs||12.5}">${esc(t)}</text>`;
+const arrow=(x1,y1,x2,y2,c,l,ly)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c||I}" stroke-width="1.5" marker-end="url(#${c===A?'ara':'ar'})"/>`+(l?`<text x="${(x1+x2)/2}" y="${ly}" text-anchor="middle" font-size="11" fill="${c===A?A:'var(--soft)'}">${esc(l)}</text>`:'');
+let g='';
+g+=`<text x="105" y="40" text-anchor="middle" font-weight="700" font-size="14">使用者</text>`;
+['第一線（承辦人・工作人員）','內稽組','主管・永續部・行政部','外部夥伴（白名單）'].forEach((t,i)=>g+=box(20,90+i*66,170,52,t,null,null,12));
+g+=box(20,370,170,52,'同仁原本的細流檔','var(--rule)');
+g+=`<rect x="230" y="60" width="250" height="362" rx="12" fill="none" stroke="${I}" stroke-width="1.5"/><text x="355" y="84" text-anchor="middle" font-weight="700" font-size="14">單一網頁系統</text><text x="355" y="102" text-anchor="middle" font-size="11.5" fill="var(--soft)">Firebase Hosting・依角色顯示選單</text>`;
+['活動・細流・我的任務','現場回報（可離線）','知識庫問答','稽核模式・缺失追蹤','例外列表・全公司列表','白名單・外部入口'].forEach((t,i)=>g+=box(246,112+i*48,218,38,t));
+g+=`<rect x="520" y="60" width="290" height="362" rx="12" fill="none" stroke="${I}" stroke-width="1.5"/><text x="665" y="84" text-anchor="middle" font-weight="700" font-size="14">後端</text><text x="665" y="102" text-anchor="middle" font-size="11.5" fill="var(--soft)">Cloud Functions</text>`;
+g+=`<text x="536" y="128" font-size="12" font-weight="700" fill="${T}">自動化</text>`;
+['開案建檔','時程提醒','權限到期','定期彙整'].forEach((t,i)=>g+=box(536+(i%2)*134,136+Math.floor(i/2)*44,126,36,t,T,'var(--tealbg)'));
+g+=`<text x="536" y="240" font-size="12" font-weight="700" fill="${A}">AI 層（6 個 Agent・Skill 在 repo）</text>`;
+['細流理解','表單草擬','知識庫問答','內稽助理','供應商預檢','Legacy 整理'].forEach((t,i)=>g+=box(536+(i%2)*134,248+Math.floor(i/2)*44,126,36,t,A,'var(--amberbg)'));
+g+=`<text x="850" y="40" font-weight="700" font-size="14">資料與身分</text>`;
+['Firestore（台灣機房・唯一資料）','共用雲端硬碟（佐證檔案）','Google 登入（公司帳號）','Skill 與規則（Git repo）'].forEach((t,i)=>g+=box(850,90+i*66,230,52,t));
+g+=arrow(192,190,228,190,I,'使用',182);
+g+=arrow(482,170,518,170,I,'呼叫',162);
+g+=arrow(518,320,482,320,A,'草稿',312);
+g+=arrow(812,190,848,190,I,'讀寫',182);
+g+=`<text x="355" y="412" text-anchor="middle" font-size="11.5" fill="${A}">草稿經承辦人、主管或永續部確認後才生效</text>`;
+g+=`<path d="M105 422 V452 H600 V424" fill="none" stroke="${I}" stroke-width="1.5" marker-end="url(#ar)"/><text x="352" y="468" text-anchor="middle" font-size="11.5" fill="var(--soft)">以 Docs／Sheets API 讀取，不改同仁格式</text>`;
+g+=`<text x="20" y="510" font-weight="700" font-size="14">變更流程：AI 改得動，人核准才上線</text>`;
+const pipe=['GitHub（程式＋Skill）','自動測試（含權限規則）','測試環境（假資料）','永續部核准','正式部署（公司 GCP）'];
+pipe.forEach((t,i)=>{const x=20+i*215;g+=box(x,530,190,48,t,i===3?T:null,i===3?'var(--tealbg)':null);if(i<4)g+=arrow(x+192,554,x+213,554)});
+document.getElementById('archG').innerHTML=g;
+
+const agents=[
+['細流理解','第一線','細流存檔時','同仁原格式的 Docs／Sheets','結構化細流、個人任務、ISO 線索','承辦人','第一波'],
+['表單草擬','第一線','開案、現場回報、結案時','活動卡、細流、照片、一句話回報','風險管理表、手冊、公務狀況、佐證表草稿','承辦人；主管核准例外','第一波'],
+['知識庫問答','第一線','同仁提問時','緊急應變手冊、帶領原則、保險原則','附出處的回答','（只回答）','第一波'],
+['內稽助理','內稽','內稽前、每季','條文對照、佐證、公務狀況','懶人包、抽查建議、缺失單草稿','內稽組','第二波'],
+['供應商預檢','永續部','新供應商建檔時','供應商資料表、上傳文件、判定庫','法定層／加碼層檢核結果','永續部','第三波'],
+['Legacy 整理','所有人','結案時','規劃與實際差異、事件、驗收、成果','本場經驗與標籤','承辦人、永續部','第四波']
+];
+document.querySelector('#agentTable tbody').innerHTML=agents.map(a=>`<tr><td><span class="agent-name">${esc(a[0])}</span></td>${a.slice(1).map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('');
+
+const reqs=[
+['身分與權限','公司 Google 帳號登入；角色分為第一線、內稽、主管、永續部、行政部、外部','各程序書權責','第一波'],
+['權限規則','資料庫規則預設拒絕、依角色開放，規則有自動測試','資安：前端直連資料庫','第一波'],
+['資料','單一資料庫 Firestore（asia-east1 台灣）：主檔、活動、細流、佐證、事件、Legacy','避免日後搬資料','第一波'],
+['檔案','佐證檔存公司共用雲端硬碟，系統存連結與中繼資料；依活動 ID 自動建資料夾','SB4 6.8','第一波'],
+['細流讀取','以 Google Docs／Sheets API 讀取同仁原檔，不改格式','同仁格式各異','第一波'],
+['自動化','排程與事件觸發：開案建檔、時程提醒、權限到期、定期彙整','減少靠人記','第一波'],
+['AI 呼叫層','統一呼叫 AI；Skill 版本控管；產出附依據、無依據標待確認；個資遮蔽後才送出','程序書即 Skill','第一波'],
+['通知','Email 或 Google Chat 推播','時程提醒','第一波'],
+['離線','現場頁面離線可讀，回報可暫存後上傳','戶外場域訊號不穩','第一波'],
+['備份與費用','排程備份；預算警示','避免資料遺失與異常帳單','第一波'],
+['開發流程','GitHub＋自動測試＋測試環境（假資料）＋核准後部署','SB8 變更管制精神','第一波'],
+['稽核軌跡','確認、核准、匯出、權限變更全部留紀錄，保存至少 3 年','SB4 6.8','第二波'],
+['匯出','依條文匯出 PDF／CSV','外部稽核','第二波'],
+['外部存取','外部夥伴以 Email 驗證碼登入，白名單限範圍與到期','SB4 6.9','第三波']
+];
+document.querySelector('#reqTable tbody').innerHTML=reqs.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('');
+
+const screens=[
+['第一波・第一線','活動細流與開案','細流旁顯示 AI 讀到的內容與 ISO 燈號'],
+['第一波・第一線','我的任務（手機）','工作人員只看自己的時段、應變角色與訓練'],
+['第一波・第一線','現場回報','拍照或說一句話，自動成為紀錄草稿'],
+['第一波・第一線','知識庫問答','現場可離線查，回答附出處'],
+['第二波・內稽','內稽懶人包與稽核模式','條文 × 佐證 × 常見缺失，依條文調閱'],
+['第三波・主管與永續部','例外列表・全公司列表','只看需要核准與抽查的項目'],
+['第三波・主管與永續部','供應商預檢・白名單','建檔即檢核；行政部管外部權限'],
+['第四波','Legacy 經驗檢索','問過去的活動，結果附來源']
+];
+document.getElementById('screens').innerHTML=screens.map(s=>`<article class="sc"><div class="w">${esc(s[0])}</div><h3>${esc(s[1])}</h3><p>${esc(s[2])}</p></article>`).join('');
+}
+</script>
+</body>
+</html>

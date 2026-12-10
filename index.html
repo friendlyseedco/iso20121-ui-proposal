@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISO 20121 活動治理介面</title>
+<meta name="claude:search" content="活動永續管理系統的介面原型，依角色與開發波次分成十多個可操作畫面：開案、活動細流、我的任務、現場回報、知識庫問答、結案確認、內稽懶人包、稽核模式、主管例外列表、永續部列表與供應商預檢、白名單、經驗檢索。白底深藍綠色，左側導覽，示範資料為虛構。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 實際可用的內部工具，安靜、清楚，第一線同仁看得懂
+   IDEA: 與提案藍圖同一套語言：深藍綠＝自動化與主色，琥珀＝AI 草稿，墨色＝人確認
+   PICTURE: 每個畫面本身就是主角；首頁是依波次排列的畫面地圖
+   COLOUR and TYPE: 白底、墨色、#0b5d63、#9a4a06；Noto Serif TC 標題＋Noto Sans TC
+   LAYOUT: 頂列＋左側依波次分組的導覽；手機時導覽變成可橫向捲動的列 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8ecea);--soft:light-dark(#4d5856,#a9b5b2);--rule:light-dark(#d9dfdd,#2a3638);--teal:light-dark(#0b5d63,#5cc4c9);--tealbg:light-dark(#e6f1f1,#12302f);--amber:light-dark(#9a4a06,#f2a65a);--amberbg:light-dark(#fdf1e3,#3a2712);--blue:light-dark(#1d4ed8,#93b4ff);--bluebg:light-dark(#e8eefc,#17233d);--card:light-dark(#f6f8f7,#141e20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans TC',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Noto Serif TC',serif;line-height:1.2;text-wrap:balance;margin:0}
+a{color:var(--teal)}button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(3vw,16px);border-bottom:1px solid var(--rule);background:var(--bg);flex-wrap:wrap}
+.brand{font-family:'Noto Serif TC',serif;font-weight:700;font-size:18px;text-decoration:none;color:var(--ink)}
+.brand small{font-family:'Noto Sans TC',sans-serif;font-weight:400;color:var(--soft);font-size:13px;margin-left:8px}
+.roles{display:flex;gap:6px;flex-wrap:wrap}
+.pill{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);background:var(--bg);cursor:pointer;font-size:14px}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill:focus-visible,.btn:focus-visible,.nav a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - 66px)}
+.nav{border-right:1px solid var(--rule);padding:18px 12px;background:var(--card)}
+.nav h3{font-size:12px;color:var(--soft);font-weight:500;margin:16px 10px 6px}
+.nav a{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:15px;min-height:40px}
+.nav a[aria-current=page]{background:var(--tealbg);color:var(--teal);font-weight:700}
+.nav a.dim{opacity:.4}
+.nav .foot{margin-top:20px;padding:10px;font-size:13px;color:var(--soft)}
+main{padding:clamp(20px,3vw,40px) max(3vw,16px) 64px;max-width:1240px}main:focus{outline:none}
+.btn{white-space:nowrap}@media(min-width:601px){.scroll table{min-width:720px}.scroll td:first-child{white-space:nowrap}}
+.rt{min-width:760px}.rt td:nth-child(3),.rt td:nth-child(1){white-space:nowrap}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.nav{border-right:0;border-bottom:1px solid var(--rule);display:flex;gap:4px;overflow-x:auto;padding:8px}.nav h3,.nav .foot{display:none}.nav a{white-space:nowrap;flex:none}}
+</style>
+<header class="top">
+<a class="brand" href="#home">友種 ISO 活動治理<small>介面原型</small></a>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><div class="roles" role="group" aria-label="以角色檢視" id="roles"></div><a class="btn ghost" href="blueprint.html" style="min-height:40px">提案藍圖</a></div>
+</header>
+<div class="shell">
+<nav class="nav" id="nav" aria-label="畫面"></nav>
+<main id="main" tabindex="-1"></main>
+</div>
+
+<style>
+.vh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end;margin-bottom:22px}
+.vh h1{font-size:clamp(26px,3vw,36px)}
+.vh p{margin:6px 0 0;color:var(--soft);max-width:70ch}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;font-size:12px;padding:3px 9px;border-radius:6px;white-space:nowrap;border:1px solid var(--rule)}
+.t-auto{background:var(--tealbg);color:var(--teal);border-color:transparent}.t-ai{background:var(--amberbg);color:var(--amber);border-color:transparent}
+.t-ok{background:var(--tealbg);color:var(--teal);border-color:transparent}.t-warn{background:var(--amberbg);color:var(--amber);border-color:transparent}.t-hu{background:var(--bluebg);color:var(--blue);border-color:transparent}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:18px}
+.soft{color:var(--soft)}.small{font-size:13px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--teal);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--teal);border:1px solid var(--teal)}
+.btn.done{background:var(--tealbg);color:var(--teal);border:1px solid var(--teal)}
+.btn.warn{background:var(--amber)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:500}
+.list{display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--rule)}
+.row:first-child{border-top:0}
+.bar{height:8px;background:var(--rule);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+.big{font-size:34px;font-weight:700;font-family:'Noto Serif TC',serif}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+.ai{border-left:3px solid var(--amber);background:var(--amberbg);padding:12px 14px;border-radius:0 10px 10px 0}
+.phone{width:100%;max-width:390px;border:10px solid var(--ink);border-radius:36px;overflow:hidden;background:var(--card)}
+.phone .ph{background:var(--teal);color:#fff;padding:18px}
+.phone .pb{padding:14px;display:grid;gap:10px;min-height:520px;align-content:start}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--rule)}
+.toggle:first-child{border-top:0}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--bg);min-height:40px;padding:0 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input[type=text],textarea{width:100%;min-height:46px;border:1px solid var(--rule);border-radius:10px;padding:10px 12px;background:var(--bg);font-size:16px}
+.kan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kan>div{background:var(--card);border-radius:12px;padding:12px;display:grid;gap:8px;align-content:start}
+@media(max-width:900px){.kan{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.waves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
+.wv{border-radius:12px 12px 0 0;padding:16px;color:#fff;display:grid;gap:4px;align-content:start}
+.wv a{color:#fff;font-weight:500}.wv ul{margin:6px 0 0;padding-left:18px}
+@media(max-width:900px){.waves{grid-template-columns:repeat(2,minmax(0,1fr))}.wv{min-height:0!important;border-radius:12px}}
+@media(max-width:520px){.waves{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ACT={id:'P2026-031-A02',name:'秋季濕地生態營（親子）',date:'2026/11/29（六）',place:'北岸濕地（虛構場域）',owner:'林小雨',dept:'北營二',n:60};
+const NAV=[
+{w:1,role:'front',label:'第一波・第一線',items:[['setup','開案'],['rundown','活動細流'],['mytask','我的任務'],['report','現場回報'],['kb','知識庫問答'],['close','結案確認']]},
+{w:2,role:'audit',label:'第二波・內稽',items:[['auditkit','內稽懶人包'],['audit','稽核模式・缺失追蹤']]},
+{w:3,role:'mgmt',label:'第三波・主管與永續部',items:[['manager','主管例外列表'],['sustain','永續部・供應商預檢'],['whitelist','行政部・白名單']]},
+{w:4,role:'all',label:'第四波・Legacy',items:[['legacy','經驗檢索']]}
+];
+const ROLES=[['all','全部角色'],['front','第一線'],['audit','內稽'],['mgmt','主管與永續部']];
+const S={role:'all',ver:'v2',view:'ai',done:{},toggles:{outdoor:1,food:1,bus:1,pii:1,ins:1,newbie:0},train:0,reportStep:0,q:'bee',accept:{},approve:{},pick:{},clause:'8.1',wl:{},wlReq:{},legacyQ:'rain',legacyAdd:{},filterDept:'all',supp:{},kitPick:{}};
+try{const r=localStorage.getItem('iso-ui-role');if(r)S.role=r}catch(e){}
+const T=(cls,t)=>`<span class="tag ${cls}">${esc(t)}</span>`;
+const head=(title,desc,who,wave,refs,kinds)=>`<div class="vh"><div><div class="meta">${T('',wave)}${T('',who)}${(kinds||[]).map(k=>k==='ai'?T('t-ai','AI 草稿'):T('t-auto','自動化')).join('')}</div><h1 style="margin-top:8px">${esc(title)}</h1><p>${esc(desc)}</p>${refs?`<p class="small">對應：${esc(refs)}</p>`:''}</div></div>`;
+const btn=(act,label,done,doneLabel,cls)=>done?`<button class="btn done" data-act="${act}">${esc(doneLabel||'已確認')}</button>`:`<button class="btn ${cls||''}" data-act="${act}">${esc(label)}</button>`;
+
+/* ---------- 首頁 ---------- */
+const V={};
+V.home=()=>{
+const col=['#0b5d63','#2f7f86','#5b6f71','#9a4a06'],hgt=[320,270,240,200];
+return `<div class="vh"><div><h1 style="font-size:clamp(30px,4vw,46px)">一個系統，從活動第一線開始</h1><p>依 ISO 20121 程序書與 2024 版重構的介面原型。上方可切換角色，只看與自己有關的畫面；左側依開發波次排列。AI 只產生草稿，確認與簽核仍由程序書指定的人負責。</p></div></div>
+<div class="waves">${NAV.map((g,i)=>`<section class="wv" style="background:${col[i]};min-height:${hgt[i]}px"><span class="small" style="opacity:.85">第${'一二三四'[i]}波</span><h2 style="font-size:22px">${esc(g.label.split('・')[1])}</h2><ul>${g.items.map(([k,l])=>`<li><a href="#${k}">${esc(l)}</a></li>`).join('')}</ul></section>`).join('')}</div>
+<div class="grid3" style="margin-top:24px">
+<div class="card"><b>示範活動</b><p class="small soft" style="margin:6px 0 0">${esc(ACT.name)}・${esc(ACT.date)}・${esc(ACT.place)}・${ACT.n} 人</p></div>
+<div class="card"><b>顏色的意思</b><p class="small" style="margin:6px 0 0">${T('t-auto','自動化')} ${T('t-ai','AI 草稿')} ${T('t-hu','需人判斷')}</p></div>
+<a class="card" href="blueprint.html" style="text-decoration:none;color:inherit;border-color:var(--teal)"><b style="color:var(--teal)">數位治理提案藍圖 →</b><p class="small soft" style="margin:6px 0 0">ISO 小事盤點、技術架構、AI Agent 與技術需求盤點</p></a>
+</div>
+<p class="note">本原型所有人名、場域、廠商與數據皆為虛構，僅供展示流程。</p>`};
+
+/* ---------- 開案 ---------- */
+const Q=[['outdoor','戶外活動？'],['food','有供餐？'],['bus','友種採購遊覽車？'],['pii','會蒐集個資（報名、簽到）？'],['ins','需要投保？'],['newbie','有新進工作人員？']];
+V.setup=()=>{
+const t=S.toggles,items=[['風險管理表','SC9-04-001','AI 從細流草擬',1],['工作人員手冊','SC9-04-002','AI 從細流排版',1],['行前訓練紀錄','SC9-04-003','線上簽到自動記錄',1]];
+if(t.outdoor)items.push(['降低環境衝擊帶領原則','SC9-04-004','帶入手冊',1]);
+if(t.pii)items.push(['隱私權政策','SC9-04-006','AI 依個資原則草擬',1]);
+if(t.ins)items.push(['投保證明','SC9-04-007','上傳保單封面，提醒遮蔽個資',0]);
+if(t.bus)items.push(['大客車行前檢查表（每車一張）','SC9-04-008','依細流車數自動產生',1]);
+if(t.food||t.bus)items.push(['供應商驗收','SC5-04-004','結案時三勾',1]);
+if(t.newbie)items.push(['新進人員完整訓練＋測驗','SB9 7.2','手機完成',1]);
+const rem=[['D-14','確認供應商法定文件'],t.ins&&['D-7','上傳投保證明'],t.pii&&['D-7','隱私權政策露出於報名頁'],['D-3','行前訓練完成'],t.bus&&['D-1','客運提供車籍資料'],['當天','細流變成現場檢核清單']].filter(Boolean);
+return head('開案','回答 6 題是非題，系統只列出這場活動需要的 ISO 項目，並排好提醒時程。','承辦人','第一波・第一線','SB9 6.2–6.3',['auto'])+
+`<div class="grid2"><div class="card"><label for="nm" class="small soft">活動名稱</label><input id="nm" type="text" value="${esc(ACT.name)}"><p class="small soft" style="margin:12px 0 6px">企劃書或細流（Docs／Sheets 連結）</p><input type="text" value="https://docs.google.com/…（示範）" aria-label="細流連結"><div style="margin-top:14px">${Q.map(([k,l])=>`<div class="toggle"><span>${esc(l)}</span><span class="seg" role="group" aria-label="${esc(l)}"><button data-act="tg:${k}:1" aria-pressed="${!!t[k]}">是</button><button data-act="tg:${k}:0" aria-pressed="${!t[k]}">否</button></span></div>`).join('')}</div></div>
+<div class="list"><div class="card"><b>這場需要的 ISO 項目（${items.length}）</b><div style="margin-top:8px">${items.map(i=>`<div class="row"><div><b>${esc(i[0])}</b><div class="small soft">${esc(i[1])}・${esc(i[2])}</div></div>${i[3]?T('t-ai','AI 會草擬'):T('t-hu','需上傳')}</div>`).join('')}</div></div>
+<div class="card"><b>自動提醒時程</b><div style="margin-top:8px">${rem.map(r=>`<div class="row"><span style="font-weight:700;width:56px">${esc(r[0])}</span><span style="flex:1">${esc(r[1])}</span>${T('t-auto','自動')}</div>`).join('')}</div></div>
+<a class="btn" href="#rundown">建立活動，前往細流</a></div></div>`};
+
+/* ---------- 活動細流 ---------- */
+const BASE=[
+{t:'08:30',w:'集合報到',p:'捷運站 2 號出口',who:'林小雨',r:'名牌、簽到 QR',k:'個資',st:'ok',n:'隱私權政策已露出'},
+{t:'09:00',w:'遊覽車出發',p:'—',who:'陳志明',r:'大客車×2・綠程客運',k:'交通',st:'warn',n:'車籍資料 D-1 前上傳'},
+{t:'10:00',w:'濕地導覽',p:'北岸濕地步道',who:'講師 王宇',r:'望遠鏡×20',k:'跌倒、蜂螫、失溫',st:'ok',n:'應變做法已帶入'},
+{t:'12:00',w:'午餐',p:'野餐草地',who:'林小雨',r:'便當 60 份・好食便當',k:'食安',st:'ok',n:'供應商法定文件齊'},
+{t:'13:30',w:'親子淨灘',p:'北岸灘地',who:'陳志明',r:'夾子、手套、秤',k:'潮汐、割傷',st:'hu',n:'潮汐時段需人確認'},
+{t:'15:30',w:'回程',p:'—',who:'陳志明',r:'大客車×2',k:'交通',st:'ok',n:''}];
+const verRows=v=>BASE.map(r=>{let x={...r};
+if(v==='v1'){if(x.w==='親子淨灘')x.t='14:00';if(x.w==='濕地導覽')x.k='跌倒、蜂螫'}
+if(v==='v2'){if(x.w==='午餐')x.c='新增雨備：遊客中心室內';if(x.w==='濕地導覽')x.c='新增風險：失溫'}
+if(v==='v3'){if(x.w==='午餐'){x.p='遊客中心（室內）';x.c='當日下雨改室內';x.n='已記入公務狀況草稿'}if(x.w==='親子淨灘'){x.c='縮短為 30 分鐘';x.st='ok';x.n='現場已確認潮汐'}if(x.w==='遊覽車出發'){x.st='ok';x.n='行前檢查表 2 份完成'}if(x.w==='回程'){x.t='15:45';x.c='延後 15 分鐘'}}
+return x});
+const SIG=[['erp','連絡電話列：總召集 林、通報組 明、陪伴傷患 安','工作人員手冊應變分工；陳志明急救證照需確認'],['rain','午餐列寫了雨備','風險管理表：天候風險'],['food','便當 60 份，註明葷素與過敏源','供應商驗收；食安'],['cup','自備環保杯、撤場巡場撿垃圾','永續佐證表、活動廢棄填報'],['bus','遊覽車 2 輛','大客車行前檢查表 2 張']];
+V.rundown=()=>{
+const rows=verRows(S.ver),okN=rows.filter(r=>r.st==='ok').length,sd=SIG.filter(s=>S.done['s'+s[0]]).length,pct=Math.round((okN+sd)/(rows.length+SIG.length)*100);
+const light=r=>r.st==='ok'?T('t-ok','齊全'):r.st==='warn'?T('t-warn','缺資料'):T('t-hu','需判斷');
+return head('活動細流','照你習慣的格式寫細流，系統讀懂後標出 ISO 項目。版本自動保留，差異就是變更紀錄。','承辦人','第一波・第一線','SB9 6.3、SB8；ISO 20121:2024 8.2',['ai'])+
+`<div class="card" style="display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center;margin-bottom:16px"><div><b>${esc(ACT.name)}</b><div class="small soft">${esc(ACT.id)}・${esc(ACT.date)}・承辦 ${esc(ACT.owner)}</div></div><div style="min-width:220px"><div class="small soft">本場 ISO 完成度 ${pct}%</div><div class="bar"><i style="width:${pct}%"></i></div></div><span class="seg" role="group" aria-label="細流版本">${[['v1','v1 提案'],['v2','v2 行前定稿'],['v3','v3 當日實際']].map(([k,l])=>`<button data-act="ver:${k}" aria-pressed="${S.ver===k}">${l}</button>`).join('')}</span></div>
+<div class="grid2" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)"><div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><b>AI 讀到的細流</b><span class="seg">${[['ai','結構化'],['raw','原始檔']].map(([k,l])=>`<button data-act="view:${k}" aria-pressed="${S.view===k}">${l}</button>`).join('')}</span></div>
+${S.view==='ai'?`<div class="scroll" style="margin-top:10px"><table class="stack rt"><thead><tr><th>時間</th><th>內容</th><th>負責</th><th>資源／供應商</th><th>風險</th><th>ISO</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.t)}</b></td><td>${esc(r.w)}<div class="small soft">${esc(r.p)}</div>${r.c?`<div>${T('t-warn','變更：'+r.c)}</div>`:''}</td><td>${esc(r.who)}</td><td>${esc(r.r)}</td><td>${esc(r.k)}</td><td>${light(r)}<div class="small soft">${esc(r.n)}</div></td></tr>`).join('')}</tbody></table></div>`:
+`<p class="small soft">同仁原本的 Word／Sheets 細流（示意）。合併儲存格、簡稱、多人多區都能讀。</p><pre class="card small" style="white-space:pre-wrap;background:var(--card)">時間｜流程｜人員｜分工｜器材
+08:30｜集合報到｜林｜名牌、簽到QR
+09:00｜車程｜明｜綠程客運 2 台，D-1 給車籍
+10:00｜濕地導覽｜宇｜注意蜂、失溫
+12:00｜午餐｜林｜便當60（葷素註記）雨備→遊客中心
+13:30｜淨灘｜明｜先查潮汐！
+連絡：(總召集)林、(通報組)明、(陪伴傷患)安</pre>`}</div>
+<div class="card"><b>從細流找到的 ISO 項目（${sd}/${SIG.length}）</b>${SIG.map(s=>`<div class="row"><div style="flex:1 1 200px"><b class="small">${esc(s[1])}</b><div class="small soft">→ ${esc(s[2])}</div></div>${btn('d:s'+s[0],'確認',S.done['s'+s[0]])}</div>`).join('')}</div></div>`};
+
+/* ---------- 我的任務 ---------- */
+V.mytask=()=>head('我的任務','工作人員只看這場自己負責的時段、應變角色與行前訓練。臨時人員與外聘講師透過白名單登入，活動結束後自動失效。','工作人員・講師・實習生','第一波・第一線','SB9 7.2、SB2 5.1',['auto'])+
+`<div class="grid2"><div class="phone"><div class="ph"><div class="small" style="opacity:.85">王宇・外聘講師（白名單，12/13 失效）</div><div style="font-size:20px;font-weight:700">我的任務・11/29</div></div><div class="pb">
+<div class="card"><b class="small soft">出發前</b>${S.train?`<div class="row"><span>行前訓練＋測驗 9/10</span>${T('t-ok','完成')}</div>`:`<p style="margin:6px 0">看 6 分鐘影片＋10 題測驗</p>${btn('train','開始行前訓練')}`}</div>
+<div class="card"><b class="small soft">集合</b><div style="font-weight:700">08:30 捷運站 2 號出口</div><div class="small soft">防滑鞋、雨具</div></div>
+<div class="card"><b class="small soft">我負責的</b><div class="row" style="justify-content:flex-start"><b>10:00</b><span style="flex:1">濕地導覽（北岸濕地步道）<br><span class="small soft">注意跌倒、蜂螫、失溫</span></span></div></div>
+<div class="card"><b class="small soft">我的應變角色</b><div style="font-weight:700">現場安全提醒</div><div class="small soft">總指揮：林小雨・陪伴傷患：李安安</div></div>
+<a class="btn warn" href="#report">回報狀況</a></div></div>
+<div class="card"><b>這個畫面從哪來</b><p class="soft">由「活動細流」依人員自動拆出；工作分配總表的每一欄就是一個人的任務。完成行前訓練後，自動寫入行前訓練紀錄 SC9-04-003。</p></div></div>`;
+
+/* ---------- 現場回報 ---------- */
+V.report=()=>head('現場回報','拍照或說一句話，AI 補齊公務狀況填報單；有人受傷時直接提示走高風險流程。','承辦人・工作人員','第一波・第一線','SC7-04-001、SC7-04-002',['ai'])+
+`<div class="grid2"><div class="phone"><div class="ph"><div style="font-size:20px;font-weight:700">現場回報</div><div class="small" style="opacity:.85">${esc(ACT.name)}</div></div><div class="pb">
+${S.reportStep===0?`<button class="btn" data-act="rep:1" style="min-height:64px">說一句話</button><button class="btn ghost" data-act="rep:1" style="min-height:64px">拍照</button><p class="small soft">離線時先存在手機，連線後自動上傳。</p>`:
+S.reportStep===1?`<div class="ai"><b class="small">你說的</b><p style="margin:4px 0 0">「步道入口木棧板鬆動，有個小朋友差點滑倒，已經請大家繞行。」</p></div>
+<div class="card small"><b>AI 填好的草稿</b>
+<div class="row"><span>類型</span>${T('t-ai','虛驚事件')}</div><div class="row"><span>時間地點</span><span>10:12・北岸濕地步道入口</span></div><div class="row"><span>有人受傷？</span>${T('t-ok','否')}</div><div class="row"><span>已處理</span><span>改道繞行</span></div><div class="row"><span>建議後續</span>${T('t-hu','通知場域管理單位')}</div></div>
+<button class="btn" data-act="rep:2">確認送出</button>`:
+`<div class="card"><b>已送出</b><p class="small soft" style="margin:6px 0 0">已記入公務狀況填報單（草稿編號 2026-1129-01），內稽組會追蹤；結案時會進入場域記憶。</p></div><button class="btn ghost" data-act="rep:0">再回報一筆</button>`}
+</div></div>
+<div class="card"><b>判斷規則（來自 SB7）</b><ul class="soft"><li>未造成傷害、不具潛在風險、可立即解決：不必填報。</li><li>虛驚事件要填：它是警訊。</li><li>有人受傷且需通報 119 後送：屬高風險事故，系統提示另填 SC7-04-002 並通知永續部與內稽組。</li></ul></div></div>`;
+
+/* ---------- 知識庫 ---------- */
+const KB={bee:['被蜂螫了怎麼辦？','先帶離蜂群範圍，用卡片邊緣刮除螫針（勿用手擠），冰敷患處。若出現呼吸困難、臉或喉嚨腫脹、意識改變，立即撥打 119 並依現場指示處理，同時通知總指揮。','緊急事故應變手冊 SC1-04-005 附件一（示意）'],
+rain:['下雨要不要取消？','先看這場風險管理表的雨備規劃與天候判斷基準；戶外行程改室內或縮短時，在現場回報記一筆，細流 v3 會自動標為變更。','風險管理表 SC9-04-001；SB8 變更管制'],
+ins:['這場要保哪些險？','依活動性質投保旅行社責任險、旅遊平安險、公共意外責任險，留下保單封面或收據為佐證，並遮蔽個資。委託第三方投保時，確認對方有個資保護規範。','活動作業程序書 SB9 7.5'],
+pii:['報名表要放隱私權政策嗎？','活動若蒐集個資（報名、名單、投保），要依個資蒐集與使用原則製作隱私權政策並在報名訊息露出；不涉個資的活動不必製作。','SB9 7.4、SC9-04-005']};
+V.kb=()=>{const a=KB[S.q];return head('知識庫問答','應變做法、帶領原則、保險與個資原則集中在一處，現場可離線查詢。回答一定附出處。','第一線（所有同仁）','第一波・第一線','SC1-04-005、SC9-04-004、SB9',['ai'])+
+`<div class="card"><label for="kq" class="small soft">問一個問題</label><input id="kq" type="text" value="${esc(a[0])}"><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${Object.entries(KB).map(([k,v])=>`<button class="pill" data-act="q:${k}" aria-pressed="${S.q===k}">${esc(v[0])}</button>`).join('')}</div></div>
+<div class="ai" style="margin-top:16px"><b>回答</b><p style="margin:6px 0">${esc(a[1])}</p><p class="small" style="margin:0">出處：${esc(a[2])}</p></div>
+<p class="note">知識庫只有一份正本，程序書改版時一起更新，不再複製到每份活動文件。</p>`};
+
+/* ---------- 結案 ---------- */
+const SUP=[['food','好食便當','午餐 60 份'],['bus','綠程客運','大客車 2 輛']];
+V.close=()=>{const crit=['準時','品質','無異常'];let tot=0,ok=0;SUP.forEach(s=>crit.forEach(c=>{tot++;if(S.accept[s[0]+c]!==false)ok++}));
+const ev=[['風險管理表 v2（主管已確認）','自動歸檔'],['大客車行前檢查表 ×2','自動歸檔'],['投保證明（已遮蔽）','承辦人上傳'],['活動照片 48 張','自動歸檔'],['公務狀況 1 筆（虛驚）','自動歸檔']];
+return head('結案確認','佐證早已歸檔，結案只剩確認：供應商三勾驗收、成果數據、本場經驗。','承辦人','第一波・第一線','SB9 6.4、SB5 6.3(4)、SC1-04-007、SC9-04-010',['auto','ai'])+
+`<div class="grid2"><div class="list"><div class="card"><b>供應商驗收（${ok}/${tot} 項通過）</b>${SUP.map(s=>`<div class="row"><div><b>${esc(s[1])}</b><div class="small soft">${esc(s[2])}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap">${crit.map(c=>`<button class="pill" data-act="acc:${s[0]}${c}" aria-pressed="${S.accept[s[0]+c]!==false}">${c}</button>`).join('')}</div></div>`).join('')}<p class="note">取消勾選即會要求補一句說明，並連到對應的公務狀況。</p></div>
+<div class="card"><b>已自動歸檔的佐證</b>${ev.map(e=>`<div class="row"><span>${esc(e[0])}</span>${T('t-auto',e[1])}</div>`).join('')}<p class="note">路徑：02_專案活動／2026／P2026-031／A02</p></div></div>
+<div class="list"><div class="card"><b>成果數據（AI 從照片與回報擷取）</b><div class="row"><span>參與人數</span><b>58 人</b></div><div class="row"><span>淨灘廢棄物</span><b>12.4 kg</b></div><div class="row"><span>循環杯使用</span><b>60 個</b></div><div style="margin-top:8px">${btn('d:data','確認數據',S.done.data)}</div></div>
+<div class="card"><b>本場經驗（將進入 Legacy）</b><div class="ai" style="margin-top:8px"><p style="margin:0">1. 雨天午餐改遊客中心室內，需 D-3 前預約。<br>2. 步道入口木棧板鬆動，已通知管理單位。<br>3. 淨灘縮短為 30 分鐘仍達成目標。</p></div><div style="margin-top:10px">${btn('d:lesson','確認入庫',S.done.lesson,'已入庫')}</div></div></div></div>`};
+
+/* ---------- 內稽懶人包 ---------- */
+const KIT=[['6.1','風險與機會','風險管理表、主管確認紀錄','主管未確認；帶狀活動沿用舊表未更新'],['7.2','適任性','行前訓練紀錄、新進人員測驗','新進人員沒有測驗紀錄'],['7.4','溝通','永續佐證表溝通欄、供應商溝通紀錄','溝通欄空白或只寫「已溝通」'],['8.1','營運管制','大客車檢查表（每車一張）、投保證明','檢查表少一張；保單未遮蔽個資'],['8.2','變更管理（2024 新增）','細流版本差異、變更管制單','當日改行程沒有紀錄'],['8.3','供應鏈管理（2024 新增）','供應商評估、驗收、承諾書','新供應商未經評估就採購'],['10.2','不符合與矯正','公務狀況、缺失單有效性確認','改善措施過期未覆核']];
+const PICK=[['P2026-031-A02','秋季濕地生態營','戶外＋用車＋60 人，且有 1 筆虛驚事件'],['P2026-033-A01','企業志工淨灘','客戶自行用車，檢查表未回傳'],['P2026-026-A02','親子營隊兩天一夜','旅遊平安險曾缺件']];
+V.auditkit=()=>head('內稽懶人包','一頁看懂每條條文要看什麼佐證、常見缺失在哪；AI 依風險建議這季要抽的場次。','內稽組與各部門組員','第二波・內稽','SB6、SC6-04-003；條文依 ISO 20121:2024 架構（示意）',['ai'])+
+`<div class="grid2" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)"><div class="card scroll"><table class="stack"><thead><tr><th>條文</th><th>要看的佐證</th><th>常見缺失</th></tr></thead><tbody>${KIT.map(k=>`<tr><td><b>${esc(k[0])}</b><div class="small soft">${esc(k[1])}</div></td><td>${esc(k[2])}</td><td>${esc(k[3])}</td></tr>`).join('')}</tbody></table></div>
+<div class="card"><b>本季建議抽查</b><p class="small soft" style="margin:4px 0 0">依風險排序：戶外、用車、人數、異常紀錄</p>${PICK.map(p=>`<div class="row"><div style="flex:1 1 180px"><b>${esc(p[1])}</b><div class="small soft">${esc(p[0])}・${esc(p[2])}</div></div>${btn('kit:'+p[0],'加入抽查',S.kitPick[p[0]],'已加入')}</div>`).join('')}<div style="margin-top:12px"><a class="btn ghost" href="#audit">前往稽核模式</a></div></div></div>`;
+
+/* ---------- 稽核模式 ---------- */
+const EV={'6.1':[['秋季濕地生態營','風險管理表','AI 草擬・人確認','林小雨／主管 11/26']],'7.2':[['秋季濕地生態營','行前訓練紀錄','系統自動','11/27']],'8.1':[['秋季濕地生態營','大客車行前檢查表 ×2','AI 草擬・人確認','陳志明 11/29'],['秋季濕地生態營','投保證明（已遮蔽）','人工上傳','林小雨 11/25']],'8.2':[['秋季濕地生態營','細流版本 v1→v3（3 筆差異）','系統自動','11/29']],'8.3':[['秋季濕地生態營','供應商驗收：好食便當、綠程客運','AI 草擬・人確認','林小雨 11/30']],'10.2':[['秋季濕地生態營','公務狀況：步道木棧板（虛驚）','AI 草擬・人確認','王宇 11/29']]};
+const DEF=[['待回覆','20261128-001','客戶自行用車，檢查表未回傳','黃佩玲・期限 12/12'],['改善中','20261120-001','新進講師未完成測驗','陳志明・期限 12/15'],['待覆核','20261105-002','大客車檢查表缺一張','林小雨・已提出改善'],['結案','20261028-001','投保證明未遮蔽個資','有效・已覆核']];
+V.audit=()=>{const ev=EV[S.clause]||[];return head('稽核模式・缺失追蹤','依條文調閱佐證，唯讀、可匯出；缺失單依狀態追蹤到結案。','內稽組・外部稽核','第二波・內稽','SB6、SB7、SB4 6.10',['auto'])+
+`<div class="card" style="margin-bottom:16px"><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(EV).map(k=>`<button class="pill" data-act="cl:${k}" aria-pressed="${S.clause===k}">${k} ${esc((KIT.find(x=>x[0]===k)||[])[1]||'')}</button>`).join('')}</div>
+<div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>活動</th><th>佐證</th><th>產生方式</th><th>確認人・日期</th></tr></thead><tbody>${ev.map(e=>`<tr><td>${esc(e[0])}</td><td>${esc(e[1])}</td><td>${e[2].includes('AI')?T('t-ai',e[2]):T('t-auto',e[2])}</td><td>${esc(e[3])}</td></tr>`).join('')}</tbody></table></div>
+<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn ghost" type="button">匯出此條文 PDF</button><button class="btn ghost" type="button">匯出 CSV</button></div></div>
+<h2 style="font-size:22px;margin:24px 0 12px">缺失單追蹤</h2><div class="kan">${['待回覆','改善中','待覆核','結案'].map(c=>`<div><b>${c}</b>${DEF.filter(d=>d[0]===c).map(d=>`<div class="card small"><b>${esc(d[2])}</b><div class="soft">${esc(d[1])}・${esc(d[3])}</div></div>`).join('')}</div>`).join('')}</div>`};
+
+/* ---------- 主管 ---------- */
+const MG=[['P2026-031-A02','11/29','秋季濕地生態營','林小雨',82,'淨灘潮汐時段、投保保額'],['P2026-033-A01','11/25','企業志工淨灘','黃佩玲',74,'客戶自行用車，檢查表未回傳'],['P2026-030-A03','11/28','到校推廣・環境議題','陳志明',90,'新進講師行前測驗未完成'],['P2026-028-A05','11/24','國小戶外教學','陳志明',100,''],['P2026-035-A01','11/27','研商會議（8 人）','黃佩玲',100,'']];
+V.manager=()=>{const ex=MG.filter(m=>m[5]),pend=ex.filter(m=>!S.approve[m[0]]).length;return head('主管例外列表','齊全的不出現。主管只處理需要判斷的項目，核准即是 SB9「部門主管確認」的紀錄。','部門主管','第三波・主管與永續部','SB9 7.1、SB5 8.4、SB7 7.2',['auto'])+
+`<p class="big">${pend}<span class="small soft" style="font-family:'Noto Sans TC';font-weight:400"> 項等你核准・本週 ${MG.length} 場活動</span></p>
+<div class="card scroll"><table class="stack"><thead><tr><th>日期</th><th>活動</th><th>承辦</th><th>完成度</th><th>需要你的</th><th>動作</th></tr></thead><tbody>${MG.map(m=>`<tr><td>${m[1]}</td><td><b>${esc(m[2])}</b><div class="small soft">${m[0]}</div></td><td>${esc(m[3])}</td><td style="min-width:110px"><div class="bar"><i style="width:${m[4]}%"></i></div><span class="small">${m[4]}%</span></td><td>${m[5]?T('t-hu','需判斷')+' '+esc(m[5]):'<span class="soft">—</span>'}</td><td>${m[5]?btn('ap:'+m[0],'核准',S.approve[m[0]],'已核准'):''}</td></tr>`).join('')}</tbody></table></div>`};
+
+/* ---------- 永續部 ---------- */
+const ALL=[['北營二','秋季濕地生態營','ok','miss','淨灘潮汐待判斷'],['北營二','企業志工淨灘','ok','miss','客戶用車檢查表未回傳'],['北營一','社區市集擺攤','ok','na','社區供餐：法規適用性待判定'],['北營一','親子營隊兩天一夜','miss','ok','旅遊平安險未上傳'],['南營一','海岸生態走讀','ok','ok',''],['南營一','到校推廣・海洋議題','na','na','']];
+const PRE=[['法定層','商業登記（或稅籍登記）','ok'],['法定層','食品業者登錄','hu'],['法定層','負責人與聯絡資料','ok'],['加碼層','產品責任險','miss'],['加碼層','供應商永續發展承諾書','ok'],['加碼層','近一年無重大負面紀錄','ok']];
+V.sustain=()=>{const rows=ALL.filter(a=>S.filterDept==='all'||a[0]===S.filterDept),st=x=>x==='ok'?T('t-ok','齊全'):x==='miss'?T('t-warn','缺・擋住'):'<span class="soft">不適用</span>';
+return head('永續部・全公司列表與供應商預檢','法定層由系統把關，永續部只看例外、挑抽查場次；新供應商建檔時 AI 先預檢。','永續部','第三波・主管與永續部','SB1 6.8、SB5 6.2–6.4、SB3',['auto','ai'])+
+`<div class="grid3" style="margin-bottom:16px"><div class="card"><span class="small soft">本週活動</span><div class="big">${rows.length}</div></div><div class="card"><span class="small soft">法定層缺漏</span><div class="big" style="color:var(--amber)">${rows.filter(r=>r[2]==='miss'||r[3]==='miss').length}</div></div><div class="card"><span class="small soft">有例外</span><div class="big" style="color:var(--blue)">${rows.filter(r=>r[4]).length}</div></div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${['all','北營一','北營二','南營一'].map(d=>`<button class="pill" data-act="dept:${d}" aria-pressed="${S.filterDept===d}">${d==='all'?'全部部門':d}</button>`).join('')}</div>
+<div class="grid2" style="grid-template-columns:minmax(0,1fr)"><div class="card scroll"><table class="stack"><thead><tr><th>部門</th><th>活動</th><th>投保</th><th>車籍／檢查表</th><th>例外</th><th>抽查</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td><b>${esc(r[1])}</b></td><td>${st(r[2])}</td><td>${st(r[3])}</td><td>${esc(r[4]||'—')}</td><td>${btn('pk:'+r[1],'加入',S.pick[r[1]],'已加入')}</td></tr>`).join('')}</tbody></table></div>
+<div class="card" style="max-width:720px"><b>新供應商預檢：小農直送（個案商家）</b><p class="small soft" style="margin:4px 0 8px">由北營一提出・AI 依供應商資料表與上傳文件預檢</p>${PRE.map(p=>`<div class="row"><span>${T('',p[0])} ${esc(p[1])}</span>${p[2]==='ok'?T('t-ok','有'):p[2]==='miss'?T('t-warn','缺・揭露風險'):T('t-hu','需判斷')}</div>`).join('')}
+<div class="ai small" style="margin-top:10px">「食品業者登錄」是否適用，取決於這次是否屬於食品製造或販售；請依守規判定庫或外部意見判定，AI 不下結論。</div>
+<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${btn('sp:ok','暫列 C 級合格',S.supp.ok,'已暫列 C 級')}<button class="btn ghost" type="button">退回補件</button></div></div></div>`};
+
+/* ---------- 白名單 ---------- */
+const WL=[['w1','綠程客運','供應商','P2026-031-A02 用車','上傳車籍、保險','12/13','active'],['w2','王宇','外聘講師','P2026-031-A02','行前訓練、我的任務、回報','12/13','active'],['w3','○○科技 總務課','客戶','P2026-033-A01','大客車檢查表、問卷','12/12','soon'],['w4','李○○ 顧問','外部顧問','2026 風險評估文件','閱讀、留言','12/31','active'],['w5','實習生 張○○','外聘人員','帶狀課程','我的任務、回報','11/15','off']];
+const WREQ=[['q1','海岸導覽協會','外聘講師','P2026-029-A01','南營一','12/14'],['q2','小農直送','供應商（個案商家）','供應商建檔','北營一','12/22']];
+V.whitelist=()=>{const pend=WREQ.filter(q=>!S.wlReq[q[0]]);return head('行政部・白名單','公司以外的人只能經這裡開設：範圍與到期日都由行政部決定，到期自動失效，所有操作留紀錄。','行政部','第三波・主管與永續部','SB4 6.9',['auto'])+
+(pend.length?`<div class="card" style="border:2px solid var(--amber);margin-bottom:16px"><b>待審核申請（${pend.length}）</b>${pend.map(q=>`<div class="row"><div><b>${esc(q[1])}・${esc(q[2])}</b><div class="small soft">${esc(q[3])}・申請 ${esc(q[4])}・建議到期 ${q[5]}</div></div><div style="display:flex;gap:8px">${btn('wq:'+q[0],'核准開設')}<button class="btn ghost" data-act="wq:${q[0]}">退回</button></div></div>`).join('')}</div>`:'')+
+`<div class="card scroll"><table class="stack"><thead><tr><th>對象</th><th>類型</th><th>範圍</th><th>可以做的事</th><th>到期</th><th>狀態</th><th>動作</th></tr></thead><tbody>${WL.map(w=>{const s=S.wl[w[0]]||w[6];return `<tr><td><b>${esc(w[1])}</b></td><td>${esc(w[2])}</td><td>${esc(w[3])}</td><td>${esc(w[4])}</td><td>${s==='off'&&S.wl[w[0]]?'已撤銷':w[5]}</td><td>${s==='active'?T('t-ok','有效'):s==='soon'?T('t-warn','7 天內到期'):T('','已失效')}</td><td>${s!=='off'?`<button class="btn ghost" data-act="wx:${w[0]}">撤銷</button>`:''}</td></tr>`}).join('')}</tbody></table></div>
+<p class="note">外部夥伴以 Email 驗證碼登入，只看得到被邀請的事項，看不到其他活動、廠商或參與者資料。</p>`};
+
+/* ---------- Legacy ---------- */
+const MEM=[['rain','場域記憶','北岸濕地・雨天','雨天午餐改遊客中心室內，需 D-3 前預約，上限約 60 人。','P2025-044-A03'],['rain','風險與應變','戶外・雨天・親子','雨後步道入口濕滑，改由工作人員站崗提醒後未再發生。','公務狀況 2025-1107-02'],['tide','場域記憶','北岸灘地・淨灘','漲潮前 2 小時淨灘區明顯縮小，排程前先查潮汐表。','P2026-012-A01'],['tide','成果與影響','淨灘・親子 40–60 人','同規模親子淨灘 5 場，平均清出約 10 kg。','活動廢棄填報 5 筆'],['bus','供應商記憶','綠程客運','2026 年用 7 次；曾 1 次車籍當天才補，之後改 D-2 提醒。','驗收 7 筆'],['bus','風險與應變','客戶自行包車','請客戶前一天回傳檢查表；未回傳的 2 場當天才發現車輛不符。','缺失單 20260402-001']];
+const LQ={rain:'北岸濕地下雨怎麼辦？',tide:'淨灘的潮汐與成果',bus:'用遊覽車常見問題'};
+V.legacy=()=>{const res=MEM.filter(m=>m[0]===S.legacyQ);return head('Legacy 經驗檢索','過去的活動學到了什麼？每筆經驗都經人確認、附來源，可一鍵帶入目前活動。','所有人','第四波・Legacy','ISO 20121:2024 legacy',['ai'])+
+`<div class="card"><input type="text" value="${esc(LQ[S.legacyQ])}" aria-label="檢索"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${Object.entries(LQ).map(([k,v])=>`<button class="pill" data-act="lq:${k}" aria-pressed="${S.legacyQ===k}">${esc(v)}</button>`).join('')}</div></div>
+<div class="list" style="margin-top:14px">${res.map((m,i)=>`<div class="card"><div class="meta">${T('t-ok',m[1])}<span class="small soft">${esc(m[2])}</span></div><p style="margin:8px 0;font-size:17px">${esc(m[3])}</p><div class="row" style="border:0;padding:0"><span class="small soft">來源：${esc(m[4])}</span>${btn('la:'+S.legacyQ+i,'帶入目前活動',S.legacyAdd[S.legacyQ+i],'已帶入風險管理表')}</div></div>`).join('')}</div>
+<p class="note">記憶只記角色與群組，不含參與者個資；過時的記憶標註後保留。</p>`};
+
+/* ---------- 路由與事件 ---------- */
+const main=document.getElementById('main'),nav=document.getElementById('nav'),roles=document.getElementById('roles');
+const route=()=>{const k=(location.hash||'#home').slice(1);return V[k]?k:'home'};
+const visible=g=>S.role==='all'||g.role===S.role||g.role==='all';
+const render=()=>{const k=route();
+roles.innerHTML=ROLES.map(([v,l])=>`<button class="pill" data-role="${v}" aria-pressed="${S.role===v}">${l}</button>`).join('');
+nav.innerHTML=`<a href="#home" ${k==='home'?'aria-current="page"':''}>首頁</a><a href="blueprint.html">提案藍圖</a>`+NAV.map(g=>`<h3>${esc(g.label)}</h3>`+g.items.map(([key,l])=>`<a href="#${key}" class="${visible(g)?'':'dim'}" ${k===key?'aria-current="page"':''}>${esc(l)}</a>`).join('')).join('')+`<div class="foot"><a href="blueprint.html">提案藍圖</a><br>示範資料皆為虛構</div>`;
+main.innerHTML=V[k]()};
+roles.addEventListener('click',e=>{const b=e.target.closest('[data-role]');if(!b)return;S.role=b.dataset.role;try{localStorage.setItem('iso-ui-role',S.role)}catch(x){}
+const first=NAV.find(g=>g.role===S.role);if(first&&S.role!=='all')location.hash='#'+first.items[0][0];render()});
+main.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const [a,x,y]=b.dataset.act.split(':');
+const flip=(o,key)=>{o[key]=!o[key]};
+if(a==='tg')S.toggles[x]=+y;else if(a==='ver')S.ver=x;else if(a==='view')S.view=x;else if(a==='d')flip(S.done,x);else if(a==='train')S.train=1;else if(a==='rep')S.reportStep=+x;else if(a==='q')S.q=x;
+else if(a==='acc')S.accept[x]=S.accept[x]===false?true:false;else if(a==='kit')flip(S.kitPick,x);else if(a==='cl')S.clause=x;else if(a==='ap')flip(S.approve,x);else if(a==='dept')S.filterDept=x;else if(a==='pk')flip(S.pick,x);else if(a==='sp')flip(S.supp,x);
+else if(a==='wq')S.wlReq[x]=1;else if(a==='wx')S.wl[x]='off';else if(a==='lq')S.legacyQ=x;else if(a==='la')flip(S.legacyAdd,x);
+render()});
+window.addEventListener('hashchange',()=>{render();main.focus({preventScroll:true});window.scrollTo(0,0)});
+render();
+}
+</script>
+</body>
+</html>
